@@ -27,6 +27,17 @@ TRUE_POSITIVES = {
             "1:0 SIM909 Remove reflexive assignment 'a['foo'] = a['foo']'",
         },
     ),
+    "method-in-class": (
+        snippet("""
+            class A:
+                def f(self, foo):
+                    if foo:
+                        foo = foo
+        """),
+        {
+            "4:12 SIM909 Remove reflexive assignment 'foo = foo'",
+        },
+    ),
 }
 
 FALSE_POSITIVES = {
@@ -39,5 +50,19 @@ FALSE_POSITIVES = {
         class BaseMeta:
             metadata = metadata
             database = database
+    """),
+    "class-attributes-in-if": snippet("""
+        import sys
+
+        def register(): ...
+
+        class Reducer:
+            if sys.platform == "win32":
+                register = register
+            else:
+                try:
+                    register = register
+                except NameError:
+                    pass
     """),
 }
