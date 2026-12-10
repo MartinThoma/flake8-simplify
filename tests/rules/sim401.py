@@ -97,4 +97,22 @@ FALSE_POSITIVES = {
         else:
             a = d[k]
     """),
+    "issue-166-call-default": snippet("""
+        if key in d:
+            value = d[key]
+        else:
+            value = expensive_side_effect()
+    """),
+    "issue-166-negated-call-default": snippet("""
+        if key not in d:
+            value = [make(x) for x in items]
+        else:
+            value = d[key]
+    """),
+    "issue-166-await-default": snippet("""
+        if key in d:
+            value = d[key]
+        else:
+            value = await fetch(key)
+    """),
 }
