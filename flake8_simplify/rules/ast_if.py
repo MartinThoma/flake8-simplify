@@ -406,6 +406,16 @@ def _get_dict_get_parts(
 
     if not _is_lookup(lookup.value, test.comparators[0], test.left):
         return None
+    # dict.get() evaluates the default eagerly, the if-block only when the
+    # key is missing. Moving a call into get() would change side effects.
+    if any(
+        isinstance(
+            child,
+            (ast.Call, ast.Await, ast.Yield, ast.YieldFrom, ast.NamedExpr),
+        )
+        for child in ast.walk(default.value)
+    ):
+        return None
     return test.left, test.comparators[0], default.value, body.targets[0]
 
 
