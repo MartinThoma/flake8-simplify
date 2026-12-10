@@ -100,7 +100,14 @@ def get_sim909(node: ast.Assign) -> Iterator[Violation]:
     if len(names) == len(set(names)):
         return
 
-    if isinstance(get_parent(node), ast.ClassDef):
+    # In a class body, `x = x` copies an outer name into the class namespace,
+    # even when nested in if/try/with blocks.
+    scope = get_parent(node)
+    while scope is not None and not isinstance(
+        scope, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+    ):
+        scope = get_parent(scope)
+    if isinstance(scope, ast.ClassDef):
         return
 
     code = to_source(node)
